@@ -1,8 +1,9 @@
-export const getSuccessRate = (data: any[]) => {
-  return data.filter(entry => entry.status).length / data.length
+export const getSuccessRate = ({ success, total }: MonitorCounts) => {
+  return total ? success / total : null
 }
 
-export const getRateColor = (value: number) => {
+export const getRateColor = (value: number | null) => {
+  if (value === null) return undefined
   if (value >= 1) {
     return 'green'
   } else if (value >= 0.9) {
@@ -12,11 +13,8 @@ export const getRateColor = (value: number) => {
   }
 }
 
-export const getAverageDelay = (data: any[]) => {
-  return data.reduce((sum, entry) => sum + entry.delay, 0) / data.length
-}
-
-export const getDelayColor = (value: number) => {
+export const getDelayColor = (value: number | null) => {
+  if (value === null) return undefined
   if (value <= 200) {
     return 'green'
   } else if (value <= 400) {

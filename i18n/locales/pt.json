@@ -89,7 +89,17 @@
       }
     },
     "monitor": {
-      "title": "Monitorar servidor KMS"
+      "title": "Monitorar servidor KMS",
+      "period": "Período",
+      "recent-year": "Últimos 365 dias",
+      "success-rate": "Taxa de sucesso",
+      "average-delay": "Latência média",
+      "no-checks": "Sem verificações",
+      "day-summary": "{success} com sucesso · {fail} com falha · taxa de sucesso de {rate}",
+      "no-servers": "Nenhum servidor com monitorização ativa",
+      "loading": "A carregar o histórico de monitorização",
+      "load-error": "Não foi possível carregar o histórico de monitorização",
+      "retry": "Tentar novamente"
     }
   },
   "label": {

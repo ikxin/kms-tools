@@ -89,7 +89,17 @@
       }
     },
     "monitor": {
-      "title": "Pantau Server KMS"
+      "title": "Pantau Server KMS",
+      "period": "Periode",
+      "recent-year": "365 hari terakhir",
+      "success-rate": "Tingkat keberhasilan",
+      "average-delay": "Latensi rata-rata",
+      "no-checks": "Tidak ada pemeriksaan",
+      "day-summary": "{success} berhasil · {fail} gagal · tingkat keberhasilan {rate}",
+      "no-servers": "Belum ada server dengan pemantauan aktif",
+      "loading": "Memuat riwayat pemantauan",
+      "load-error": "Gagal memuat riwayat pemantauan",
+      "retry": "Coba lagi"
     }
   },
   "label": {

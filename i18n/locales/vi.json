@@ -89,7 +89,17 @@
       }
     },
     "monitor": {
-      "title": "Giám Sát Máy Chủ KMS"
+      "title": "Giám Sát Máy Chủ KMS",
+      "period": "Khoảng thời gian",
+      "recent-year": "365 ngày qua",
+      "success-rate": "Tỷ lệ kiểm tra thành công",
+      "average-delay": "Độ trễ trung bình",
+      "no-checks": "Không có lượt kiểm tra",
+      "day-summary": "{success} thành công · {fail} thất bại · tỷ lệ thành công {rate}",
+      "no-servers": "Chưa có máy chủ nào được bật giám sát",
+      "loading": "Đang tải lịch sử giám sát",
+      "load-error": "Không thể tải lịch sử giám sát",
+      "retry": "Thử lại"
     }
   },
   "label": {

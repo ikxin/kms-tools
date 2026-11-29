@@ -1,123 +1,162 @@
 <script lang="ts" setup>
-definePageMeta({
-  title: 'pages.monitor.title'
+import {
+  getMonitorDate,
+  getMonitorDayBoundaries,
+  getMonitorRange
+} from '#shared/utils/monitor'
+
+definePageMeta({ title: 'pages.monitor.title' })
+
+const { t, n, locale } = useI18n()
+const period = ref<number | 'recent'>('recent')
+const timeZoneCookie = useCookie<string>('monitor-timezone', {
+  sameSite: 'lax',
+  maxAge: 365 * 24 * 60 * 60
 })
-
-const monitorData = useState<MonitorInfo[]>('monitorData')
-const { t, locale, localeProperties } = useI18n()
-
-const isRtl = computed(() => localeProperties.value.dir === 'rtl')
-
-const timeLocale = computed(() => {
-  if (locale.value === 'zh-tw') return 'zh-TW'
-  if (locale.value.startsWith('zh')) return 'zh-CN'
-  return 'en-US'
-})
-
-function getColor(delay: number, status: boolean): string {
-  if (!status) return '#f5222d'
-  if (delay < 500) return '#52c41a'
-  if (delay < 999) return '#f7ba1e'
-  return '#fa8c16'
-}
-
-function formatTime(timestamp: number): string {
-  return new Date(timestamp).toLocaleTimeString(timeLocale.value)
-}
-
-function getAverageDelay(item: MonitorInfo): number {
-  if (!item.data.length) return 0
-  const totalDelay = item.data.reduce((sum, data) => sum + data.delay, 0)
-  return Math.round(totalDelay / item.data.length)
-}
-
-function getSuccessRate(item: MonitorInfo): number {
-  if (!item.total) return 0
-  return Number(((item.success / item.total) * 100).toFixed(1))
-}
-
-function getDelayTagColor(item: MonitorInfo): 'green' | 'orange' | 'red' {
-  const avgDelay = getAverageDelay(item)
-  if (avgDelay < 500) return 'green'
-  if (avgDelay < 999) return 'orange'
-  return 'red'
-}
-
-function getSuccessRateTagColor(item: MonitorInfo): 'green' | 'orange' | 'red' {
-  const successRate = getSuccessRate(item)
-  if (successRate > 90) return 'green'
-  if (successRate < 60) return 'red'
-  return 'orange'
-}
-
-function getChartOption(item: MonitorInfo): ECOption {
-  const times = item.data.map(data => formatTime(data.time))
-  const delays = item.data.map(data => ({
-    value: data.delay,
-    itemStyle: {
-      color: getColor(data.delay, data.status)
-    }
-  }))
-
-  const maxDelay = item.data.reduce((max, data) => Math.max(max, data.delay), 0)
-  const yAxisMax = Math.max(1200, Math.ceil(maxDelay / 100) * 100)
-
-  return {
-    tooltip: {
-      trigger: 'axis'
-    },
-    grid: {
-      containLabel: true,
-      left: isRtl.value ? 24 : 0,
-      right: isRtl.value ? 0 : 24,
-      top: 8,
-      bottom: 8
-    },
-    xAxis: {
-      type: 'category',
-      data: times
-    },
-    yAxis: {
-      max: yAxisMax,
-      min: 0,
-      type: 'value',
-      show: false
-    },
-    series: [
-      {
-        name: t('label.delay'),
-        type: 'bar',
-        data: delays,
-        barWidth: '70%'
-      }
-    ]
+const clock = useState('monitor-clock', () => ({
+  timestamp: Date.now(),
+  timeZone: import.meta.server
+    ? resolveMonitorTimeZone(
+        timeZoneCookie.value,
+        useRequestEvent()?.context.cf?.timezone
+      )
+    : Intl.DateTimeFormat().resolvedOptions().timeZone
+}))
+// 首次水合沿用服务器的日期和时区，站内导航直接使用浏览器当前时间。
+if (import.meta.client && !useNuxtApp().isHydrating) {
+  clock.value = {
+    timestamp: Date.now(),
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
   }
 }
+const today = new Date(clock.value.timestamp)
+const timeZone = ref(clock.value.timeZone)
+onNuxtReady(() => {
+  const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  timeZone.value = browserZone
+  timeZoneCookie.value = browserZone
+})
+const requestFetch = useRequestFetch()
+const {
+  data: history,
+  status,
+  refresh
+} = await useAsyncData(
+  'monitor-history',
+  async (_, { signal }) => {
+    const zone = timeZone.value
+    const selectedPeriod = period.value
+    const recent = getMonitorRange(undefined, today, zone)
+    const range =
+      selectedPeriod === 'recent'
+        ? recent
+        : getMonitorRange(selectedPeriod, today, zone)
+    const boundaries = getMonitorDayBoundaries(range.start, range.end, zone)
+    const elapsed = boundaries.filter(boundary => boundary <= recent.end)
+    const result = await requestFetch<MonitorHistory>('/api/monitor/history', {
+      method: 'POST',
+      body: { boundaries: elapsed },
+      signal
+    })
+    return {
+      ...result,
+      boundaries,
+      timeZone: zone,
+      period: selectedPeriod,
+      latestDayIndex: elapsed.length - 2
+    }
+  },
+  { watch: [period, timeZone] }
+)
+
+const years = computed(() => {
+  const view = history.value
+  if (view?.firstCheckedAt == null) return []
+  const currentYear = getMonitorDate(today, view.timeZone).year()
+  const firstYear = getMonitorDate(view.firstCheckedAt, view.timeZone).year()
+  return Array.from(
+    { length: currentYear - firstYear + 1 },
+    (_, i) => currentYear - i
+  )
+})
+const calendar = computed(() => {
+  const view = history.value
+  return (
+    view && getMonitorCalendar(view.boundaries, locale.value, view.timeZone)
+  )
+})
+const percent = (value: number) => n(value, { style: 'percent' })
+const legend = computed(() => [
+  { color: monitorColors.empty, label: t('pages.monitor.no-checks') },
+  { color: monitorColors.failed, label: percent(0) },
+  { color: monitorColors.low, label: `>${percent(0)} – <${percent(0.9)}` },
+  { color: monitorColors.medium, label: `${percent(0.9)} – <${percent(0.99)}` },
+  { color: monitorColors.high, label: `${percent(0.99)} – <${percent(1)}` },
+  { color: monitorColors.full, label: percent(1) }
+])
 </script>
 
 <template>
-  <div class="flex w-full flex-col gap-4" ref="monitor">
-    <template v-for="item in monitorData" :key="item.host">
-      <ACard
-        :title="item.host"
-        class="[&_.arco-card-body]:p-0! [&_.arco-card-header]:items-center"
+  <div class="flex w-full min-w-0 flex-col gap-4">
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-xl font-semibold text-(--color-text-1)">
+        {{ t('pages.monitor.title') }}
+      </h1>
+      <ASelect
+        v-model="period"
+        class="w-44! max-w-full"
+        :aria-label="t('pages.monitor.period')"
       >
-        <template #extra>
-          <div
-            class="flex flex-nowrap items-center justify-end gap-2 whitespace-nowrap"
-          >
-            <ATag bordered :color="getDelayTagColor(item)"
-              >{{ getAverageDelay(item) }}ms</ATag
-            >
-            <ATag bordered :color="getSuccessRateTagColor(item)"
-              >{{ getSuccessRate(item).toFixed(1) }}%</ATag
-            >
-          </div>
-        </template>
-        <div class="h-32 w-full">
-          <VChart :autoresize="true" :option="getChartOption(item)" />
-        </div>
-      </ACard>
+        <AOption value="recent">{{ t('pages.monitor.recent-year') }}</AOption>
+        <AOption v-for="year in years" :key="year" :value="year">
+          {{ n(year, { useGrouping: false }) }}
+        </AOption>
+      </ASelect>
+    </header>
+    <div
+      v-if="
+        (status === 'idle' || status === 'pending') &&
+        history?.period !== period
+      "
+      class="py-12 text-center"
+      role="status"
+    >
+      <ASpin :tip="t('pages.monitor.loading')" />
+    </div>
+    <AAlert v-else-if="status === 'error'" type="error">
+      {{ t('pages.monitor.load-error') }}
+      <template #action>
+        <AButton size="small" @click="refresh()">
+          {{ t('pages.monitor.retry') }}
+        </AButton>
+      </template>
+    </AAlert>
+    <template v-else-if="history?.servers.length && calendar">
+      <div
+        class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-(--color-text-2)"
+      >
+        <span>{{ t('pages.monitor.success-rate') }}</span>
+        <span
+          v-for="item in legend"
+          :key="item.color"
+          class="inline-flex items-center gap-1.5"
+        >
+          <span
+            aria-hidden="true"
+            class="size-3 rounded-[3px]"
+            :class="item.color"
+          />
+          <bdi>{{ item.label }}</bdi>
+        </span>
+      </div>
+      <MonitorCalendar
+        v-for="server in history.servers"
+        :key="server.id"
+        :server="server"
+        :calendar="calendar"
+        :latest-day-index="history.latestDayIndex"
+      />
     </template>
+    <AEmpty v-else :description="t('pages.monitor.no-servers')" class="py-12" />
   </div>
 </template>

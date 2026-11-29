@@ -5,9 +5,14 @@ const { gvlksData, title, generateScript } = defineProps<{
   generateScript: (formData: ActivateFormData) => string
 }>()
 
-const { t } = useI18n()
+const { t, n } = useI18n()
 
-const monitorData = useState<MonitorInfo[]>('monitorData')
+const { data: monitorData } = useFetch<MonitorInfo[]>('/api/monitor', {
+  key: 'activation-servers',
+  query: getMonitorRange(),
+  server: false,
+  dedupe: 'defer'
+})
 
 const editionById = new Map(
   gvlksData.flatMap(({ editions }) =>
@@ -18,7 +23,7 @@ const editionById = new Map(
 const formData = ref<ActivateFormData>({
   edition: gvlksData[0]?.editions[0]?.id ?? '',
   arch: 'x64',
-  host: monitorData.value?.[0]?.host || '',
+  host: '',
   license: ''
 })
 
@@ -34,9 +39,15 @@ function getEditionLabel(edition: GvlksEdition) {
   return t(`gvlks.editions.${edition.id}`)
 }
 
-watch(monitorData, val => {
-  formData.value.host = val?.[0]?.host || ''
-})
+watch(
+  monitorData,
+  servers => {
+    if (!servers?.some(server => server.host === formData.value.host)) {
+      formData.value.host = servers?.[0]?.host || ''
+    }
+  },
+  { immediate: true }
+)
 
 const content = computed(() => {
   return generateScript(formData.value)
@@ -88,18 +99,29 @@ const { copy, copied } = useClipboard({
         </AFormItem>
         <AFormItem :label="t('label.host')" field="host" required>
           <ASelect v-model="formData.host">
-            <template v-for="item in monitorData" :key="item.host">
+            <template v-for="item in monitorData" :key="item.id">
               <AOption :value="item.host" :label="item.host" class="*:w-full">
                 <div class="flex items-center gap-2">
                   <div class="flex-1">{{ item.host }}</div>
                   <ATag
-                    :color="getRateColor(item.success / item.total)"
+                    :color="getRateColor(getSuccessRate(item))"
                     size="small"
                   >
-                    {{ `${((item.success / item.total) * 100).toFixed(2)} %` }}
+                    {{
+                      item.total
+                        ? n(item.success / item.total, {
+                            style: 'percent',
+                            maximumFractionDigits: 2
+                          })
+                        : '—'
+                    }}
                   </ATag>
                   <ATag :color="getDelayColor(item.delay)" size="small">
-                    {{ `${item.delay.toFixed(2)} ms` }}
+                    {{
+                      item.delay === null
+                        ? '—'
+                        : `${n(item.delay, { maximumFractionDigits: 2 })} ms`
+                    }}
                   </ATag>
                 </div>
               </AOption>

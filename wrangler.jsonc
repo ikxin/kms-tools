@@ -7,7 +7,7 @@
     "region": "aws:ap-east-1"
   },
   "triggers": {
-    "crons": ["*/10 * * * *"]
+    "crons": ["0 * * * *"]
   },
   "observability": {
     "logs": {

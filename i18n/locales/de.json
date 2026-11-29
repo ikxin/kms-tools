@@ -89,7 +89,17 @@
       }
     },
     "monitor": {
-      "title": "KMS-Server überwachen"
+      "title": "KMS-Server überwachen",
+      "period": "Zeitraum",
+      "recent-year": "Letzte 365 Tage",
+      "success-rate": "Erfolgsquote",
+      "average-delay": "Durchschnittliche Latenz",
+      "no-checks": "Keine Prüfungen",
+      "day-summary": "{success} erfolgreich · {fail} fehlgeschlagen · Erfolgsquote {rate}",
+      "no-servers": "Für keinen Server ist die Überwachung aktiviert",
+      "loading": "Überwachungsverlauf wird geladen",
+      "load-error": "Überwachungsverlauf konnte nicht geladen werden",
+      "retry": "Erneut versuchen"
     }
   },
   "label": {

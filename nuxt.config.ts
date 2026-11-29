@@ -2,6 +2,9 @@ import tailwindcss from '@tailwindcss/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ArcoResolver } from 'unplugin-vue-components/resolvers'
 
+const monitorCron =
+  process.env.NODE_ENV === 'production' ? '0 * * * *' : '*/10 * * * *'
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-05-31',
   devtools: { enabled: true },
@@ -20,7 +23,7 @@ export default defineNuxtConfig({
       tasks: true
     },
     scheduledTasks: {
-      '*/10 * * * *': ['monitor']
+      [monitorCron]: ['monitor']
     },
     cloudflare: {
       deployConfig: true,
@@ -73,13 +76,7 @@ export default defineNuxtConfig({
     }
   },
   css: ['~/assets/css/main.css'],
-  modules: [
-    '@nuxt/icon',
-    '@nuxtjs/i18n',
-    '@nuxtjs/seo',
-    '@nuxtjs/color-mode',
-    'nuxt-echarts'
-  ],
+  modules: ['@nuxt/icon', '@nuxtjs/i18n', '@nuxtjs/seo', '@nuxtjs/color-mode'],
   ogImage: {
     enabled: false
   },
@@ -123,9 +120,5 @@ export default defineNuxtConfig({
         dir: './app/assets/icons'
       }
     ]
-  },
-  echarts: {
-    charts: ['BarChart'],
-    components: ['TooltipComponent', 'GridComponent']
   }
 })

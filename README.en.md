@@ -25,7 +25,7 @@ KMS Tools is an all-in-one KMS toolbox built with the Nuxt 4 full-stack framewor
 
 - 🔑 **KMS Activation Script Generation** - One-click generation of KMS activation scripts for Windows / Windows Server / Office
 - 🔍 **KMS Server Check** - Real-time detection of KMS server availability and response time
-- 📊 **KMS Server Monitoring** - Continuous monitoring of multiple KMS servers with visual charts
+- 📊 **KMS Server Monitoring** - Explore each server's daily check success rate over the past year or a selected calendar year
 - 🌍 **Internationalization** - Support for Simplified Chinese and English
 - 🌗 **Dark Mode** - Light / Dark / System theme modes
 - ☁️ **Cloudflare Workers Deployment** - Persist monitoring data in D1 and schedule checks with Cron Triggers
@@ -51,7 +51,6 @@ https://kms.ikxin.com
 | [TypeScript](https://github.com/microsoft/TypeScript)             | JavaScript superset with type system                   |
 | [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss)       | Utility-first CSS framework                            |
 | [Arco Design Vue](https://github.com/arco-design/arco-design-vue) | Enterprise-level design system by ByteDance            |
-| [ECharts](https://github.com/apache/echarts)                      | Feature-rich interactive charting library              |
 | [Cloudflare Workers](https://developers.cloudflare.com/workers/)  | Application runtime and scheduled tasks                |
 | [Drizzle ORM](https://github.com/drizzle-team/drizzle-orm)        | Type-safe database access and migrations               |
 | [Cloudflare D1](https://developers.cloudflare.com/d1/)            | Cloudflare SQLite database                             |
@@ -95,7 +94,9 @@ Migrations create empty `servers` and `monitor_records` tables. Manage monitored
 pnpm exec wrangler d1 execute DB --remote --config wrangler.jsonc --command "INSERT OR IGNORE INTO servers (host, port) VALUES ('kms.org.cn', 1688)"
 ```
 
-Monitoring runs every 10 minutes by default. To change the schedule, update both `triggers.crons` in `wrangler.jsonc` and `nitro.scheduledTasks` in `nuxt.config.ts`.
+Monitoring runs at the top of every hour in production and every 10 minutes during local development. To change the production schedule, update both `triggers.crons` in `wrangler.jsonc` and `monitorCron` in `nuxt.config.ts`.
+
+Each check is appended to D1. The calendar opens on the last 365 days in the visitor's local time. Select a year to explore older records. Darker greens indicate higher daily success rates, red means every check failed, and gray means no checks were recorded that day.
 
 ## 🔧 Local Development
 

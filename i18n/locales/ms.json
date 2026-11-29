@@ -89,7 +89,17 @@
       }
     },
     "monitor": {
-      "title": "Pantau Pelayan KMS"
+      "title": "Pantau Pelayan KMS",
+      "period": "Tempoh",
+      "recent-year": "365 hari terakhir",
+      "success-rate": "Kadar kejayaan",
+      "average-delay": "Purata kependaman",
+      "no-checks": "Tiada semakan",
+      "day-summary": "{success} berjaya · {fail} gagal · kadar kejayaan {rate}",
+      "no-servers": "Tiada pelayan dengan pemantauan aktif",
+      "loading": "Memuatkan sejarah pemantauan",
+      "load-error": "Gagal memuatkan sejarah pemantauan",
+      "retry": "Cuba lagi"
     }
   },
   "label": {

@@ -89,7 +89,17 @@
       }
     },
     "monitor": {
-      "title": "KMS 서버 모니터링"
+      "title": "KMS 서버 모니터링",
+      "period": "조회 기간",
+      "recent-year": "최근 365일",
+      "success-rate": "점검 성공률",
+      "average-delay": "평균 지연 시간",
+      "no-checks": "점검 기록 없음",
+      "day-summary": "성공 {success}회 · 실패 {fail}회 · 성공률 {rate}",
+      "no-servers": "모니터링이 활성화된 서버가 없습니다",
+      "loading": "모니터링 기록을 불러오는 중",
+      "load-error": "모니터링 기록을 불러오지 못했습니다",
+      "retry": "다시 시도"
     }
   },
   "label": {

@@ -89,7 +89,17 @@
       }
     },
     "monitor": {
-      "title": "監控 KMS 伺服器"
+      "title": "監控 KMS 伺服器",
+      "period": "檢視期間",
+      "recent-year": "最近一年",
+      "success-rate": "檢測成功率",
+      "average-delay": "平均延遲",
+      "no-checks": "無檢測紀錄",
+      "day-summary": "成功 {success} 次 · 失敗 {fail} 次 · 成功率 {rate}",
+      "no-servers": "目前沒有啟用監控的伺服器",
+      "loading": "正在載入監控歷史紀錄",
+      "load-error": "無法載入監控歷史紀錄",
+      "retry": "重試"
     }
   },
   "label": {

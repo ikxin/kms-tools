@@ -89,7 +89,17 @@
       }
     },
     "monitor": {
-      "title": "Monitor KMS Server"
+      "title": "Monitor KMS Server",
+      "period": "Time period",
+      "recent-year": "Last 365 days",
+      "success-rate": "Check success rate",
+      "average-delay": "Average latency",
+      "no-checks": "No checks",
+      "day-summary": "{success} passed · {fail} failed · {rate} success rate",
+      "no-servers": "No servers are enabled for monitoring",
+      "loading": "Loading monitoring history",
+      "load-error": "Could not load monitoring history",
+      "retry": "Retry"
     }
   },
   "label": {

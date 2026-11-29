@@ -89,7 +89,17 @@
       }
     },
     "monitor": {
-      "title": "KMS-server Bewaken"
+      "title": "KMS-server Bewaken",
+      "period": "Periode",
+      "recent-year": "Afgelopen 365 dagen",
+      "success-rate": "Slagingspercentage",
+      "average-delay": "Gemiddelde latentie",
+      "no-checks": "Geen controles",
+      "day-summary": "{success} geslaagd · {fail} mislukt · slagingspercentage {rate}",
+      "no-servers": "Er zijn geen servers waarvoor monitoring is ingeschakeld",
+      "loading": "Monitoringgeschiedenis laden",
+      "load-error": "De monitoringgeschiedenis kon niet worden geladen",
+      "retry": "Opnieuw proberen"
     }
   },
   "label": {

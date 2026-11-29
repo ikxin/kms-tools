@@ -25,7 +25,7 @@ KMS Tools 是一个一站式 KMS 工具箱，基于 Nuxt 4 全栈框架构建，
 
 - 🔑 **KMS 激活脚本生成** - 一键生成 Windows / Windows Server / Office 的 KMS 激活脚本
 - 🔍 **KMS 服务器检测** - 实时检测 KMS 服务器的可用性和响应时间
-- 📊 **KMS 服务器监控** - 持续监控多个 KMS 服务器的运行状态，提供可视化图表
+- 📊 **KMS 服务器监控** - 用每日在线日历查看每台服务器最近一年和历年的检测成功率
 - 🌍 **国际化支持** - 支持简体中文和英文界面切换
 - 🌗 **暗色模式** - 支持亮色 / 暗色 / 跟随系统三种主题模式
 - ☁️ **Cloudflare Workers 部署** - 使用 D1 持久化监控数据，通过 Cron Triggers 定时检测
@@ -51,7 +51,6 @@ https://kms.ikxin.com
 | [TypeScript](https://github.com/microsoft/TypeScript)             | 带类型系统的 JavaScript 超集         |
 | [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss)       | 实用性优先的 CSS 框架                |
 | [Arco Design Vue](https://github.com/arco-design/arco-design-vue) | 字节跳动开发的企业级产品设计系统     |
-| [ECharts](https://github.com/apache/echarts)                      | 功能丰富的交互式图表库               |
 | [Drizzle ORM](https://github.com/drizzle-team/drizzle-orm)        | 类型安全的数据库访问与迁移工具       |
 | [Cloudflare D1](https://developers.cloudflare.com/d1/)            | Cloudflare 原生 SQLite 数据库        |
 | [Cloudflare Workers](https://developers.cloudflare.com/workers/)  | 应用运行与定时任务                   |
@@ -95,7 +94,9 @@ pnpm run deploy
 pnpm exec wrangler d1 execute DB --remote --config wrangler.jsonc --command "INSERT OR IGNORE INTO servers (host, port) VALUES ('kms.org.cn', 1688)"
 ```
 
-监控任务默认每 10 分钟执行一次。修改频率时，请同时更新 `wrangler.jsonc` 的 `triggers.crons` 和 `nuxt.config.ts` 的 `nitro.scheduledTasks`。
+生产环境在每小时整点执行监控任务，本地开发时每 10 分钟执行一次。调整生产频率时，请同步更新 `wrangler.jsonc` 的 `triggers.crons` 和 `nuxt.config.ts` 的 `monitorCron`。
+
+每次检测都追加到 D1。监控日历默认展示访客本地最近 365 天，可切换自然年查看已有历史。绿色越深表示当天成功率越高，红色表示所有检测都失败，灰色表示当天没有检测记录。
 
 ## 🔧 本地开发
 
